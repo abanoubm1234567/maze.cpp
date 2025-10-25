@@ -17,8 +17,8 @@ char* get_left(char* p, int size);
 char* get_right(char* p, int size);
 char* get_up(char* p, int size);
 char* get_down(char* p, int size);
-void solve_maze(char* p, int size);
-void solve_helper(char* p, int size);
+bool solve_maze(char* p, int size);
+bool solve_helper(char* start,char* p, int size);
 
 int main(int argc, char** argv){
     if (argc<2){
@@ -42,7 +42,12 @@ int main(int argc, char** argv){
         return 0;
     }
     
-    solve_maze((char*)maze, size);
+    if (solve_maze((char*)maze, size)){
+        std::cout<<"Solved! Easy!"<<std::endl;
+    }
+    else{
+        std::cout<<"Can't find a solution ;("<<std::endl;
+    }
     printMaze((char*)maze, size);
 
     return 0;
@@ -79,7 +84,7 @@ void initMaze(char* p, int size){
 }
 
 void printMaze(char *p, int size){
-    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
     //std::system("clear");
     std::cout << "\033[2J\033[H";
     std::cout<<std::endl;
@@ -246,22 +251,54 @@ char* get_down(char* p, int size){
     return p+(2*size);
 }
 
-void solve_maze(char* p, int size){
+bool solve_maze(char* p, int size){
+    char* start = p;
     while ((*p)!='s') {
         p++;
     }
-    solve_helper(p,size);
+    return solve_helper(start, p,size);
 }
 
-bool solve_helper(char* p, int size){
-    if (p)
+bool solve_helper(char* start,char* p, int size){
+    printMaze(start, size);
+    
+    if ((*p) == 'e'){
+        return true;
+    }
+    
+    *p = 'o';
 
     //check right
+    if (!(*(p+1) == 'X' || *(p+1)=='`' || *(p+1)=='o')){
+        if (solve_helper( start,p+1, size)){ 
+            *p = '+';
+            return true;
+        }
+    }
     
     //check down
-    
+    if (!(*(p+size) == 'X' || *(p+size)=='`' || *(p+size)=='o')){
+        if (solve_helper( start,p+size, size)){ 
+            *p = '+';
+            return true;
+        }
+    }
     //check up
+    if (!(*(p-size) == 'X' || *(p-size)=='`' || *(p-size)=='o')){
+        if (solve_helper( start,p-size, size)){ 
+            *p = '+';
+            return true;
+        }
+    }
     
     //check left
+    if (!(*(p-1) == 'X' || *(p-1)=='`' || *(p-1)=='o')){
+        if (solve_helper( start,p-1, size)){ 
+            *p = '+';
+            return true;
+        }
+    }
 
+    *p = '`';
+    return false;
 }
