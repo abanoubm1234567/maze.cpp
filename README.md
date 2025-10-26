@@ -1,4 +1,4 @@
-##Maze Generator and Solver
+## Maze Generator and Solver
 
 Uses the backtracking algorithm to generate and then solve the maze.
 
