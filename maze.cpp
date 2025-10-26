@@ -19,6 +19,7 @@ char* get_up(char* p, int size);
 char* get_down(char* p, int size);
 bool solve_maze(char* p, int size);
 bool solve_helper(char* start,char* p, int size);
+void clean(char* p, int size);
 
 int main(int argc, char** argv){
     if (argc<2){
@@ -43,12 +44,16 @@ int main(int argc, char** argv){
     }
     
     if (solve_maze((char*)maze, size)){
+        clean((char*)maze, size);
+        printMaze((char*)maze, size);
         std::cout<<"Solved! Easy!"<<std::endl;
     }
     else{
+        clean((char*)maze, size);
+        printMaze((char*)maze, size);
         std::cout<<"Can't find a solution ;("<<std::endl;
     }
-    printMaze((char*)maze, size);
+    //printMaze((char*)maze, size);
 
     return 0;
 }
@@ -89,7 +94,21 @@ void printMaze(char *p, int size){
     std::cout << "\033[2J\033[H";
     std::cout<<std::endl;
     for (int i = 0; i<size*size; i++) {
-        std::cout<<*(p+i);
+        switch (*(p+i)) {
+            case('.'):
+               std::cout<<"\033[31m"<<*(p+i)<<"\033[0m";
+                break;
+            case('*'):
+                std::cout << "\033[32m"<<*(p+i)<<"\033[0m";
+                break;
+            case('o'):
+                std::cout << "\033[34m"<<*(p+i)<<"\033[0m";
+                break;
+            default:
+                std::cout <<*(p+i); 
+        }
+
+
         if ((i+1)%size == 0){
             std::cout<<"\n";
         }
@@ -269,36 +288,44 @@ bool solve_helper(char* start,char* p, int size){
     *p = 'o';
 
     //check right
-    if (!(*(p+1) == 'X' || *(p+1)=='`' || *(p+1)=='o')){
+    if (!(*(p+1) == 'X' || *(p+1)=='.' || *(p+1)=='o')){
         if (solve_helper( start,p+1, size)){ 
-            *p = '+';
+            *p = '*';
             return true;
         }
     }
     
     //check down
-    if (!(*(p+size) == 'X' || *(p+size)=='`' || *(p+size)=='o')){
+    if (!(*(p+size) == 'X' || *(p+size)=='.' || *(p+size)=='o')){
         if (solve_helper( start,p+size, size)){ 
-            *p = '+';
+            *p = '*';
             return true;
         }
     }
     //check up
-    if (!(*(p-size) == 'X' || *(p-size)=='`' || *(p-size)=='o')){
+    if (!(*(p-size) == 'X' || *(p-size)=='.' || *(p-size)=='o')){
         if (solve_helper( start,p-size, size)){ 
-            *p = '+';
+            *p = '*';
             return true;
         }
     }
     
     //check left
-    if (!(*(p-1) == 'X' || *(p-1)=='`' || *(p-1)=='o')){
+    if (!(*(p-1) == 'X' || *(p-1)=='.' || *(p-1)=='o')){
         if (solve_helper( start,p-1, size)){ 
-            *p = '+';
+            *p = '*';
             return true;
         }
     }
 
-    *p = '`';
+    *p = '.';
     return false;
+}
+
+void clean(char* p, int size){
+    for (int i = 0; i< (size*size);i++) {
+        if (*(p+i) == '.'){
+            *(p+i) = ' ';
+        }   
+    }
 }
